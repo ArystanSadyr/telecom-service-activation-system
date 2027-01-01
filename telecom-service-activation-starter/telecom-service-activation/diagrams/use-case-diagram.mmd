@@ -1,0 +1,29 @@
+flowchart LR
+    Customer([Customer])
+    Operator([Operator])
+    Technician([Technician])
+
+    subgraph TSAS[Telecom Service Activation System]
+      UC1((Register customer))
+      UC2((Submit activation request))
+      UC3((Check coverage))
+      UC4((View tariffs))
+      UC5((Schedule installation))
+      UC6((View request status))
+      UC7((Record installation result))
+      UC8((Activate service))
+      UC9((View request history))
+      UC10((Receive notifications))
+    end
+
+    Customer --- UC2
+    Customer --- UC10
+    Operator --- UC1
+    Operator --- UC2
+    Operator --- UC5
+    Operator --- UC6
+    Operator --- UC9
+    Technician --- UC7
+    UC2 -. includes .-> UC3
+    UC2 -. includes .-> UC4
+    UC7 -. successful result enables .-> UC8

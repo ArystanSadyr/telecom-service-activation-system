@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor Operator
+    participant TSAS as Activation System
+    participant CRM
+    participant GIS as Coverage Service
+    participant CAT as Tariff Catalogue
+    participant INV as Inventory Service
+    participant SCHED as Scheduling Service
+    actor Technician
+    participant PROV as Provisioning System
+    participant NOTIFY as Notification Service
+
+    Operator->>TSAS: Submit activation request
+    TSAS->>CRM: Validate customer
+    CRM-->>TSAS: Customer confirmed
+    TSAS->>GIS: Check address coverage
+    GIS-->>TSAS: Coverage available
+    TSAS->>CAT: Get tariffs for address
+    CAT-->>TSAS: Available tariffs
+    TSAS->>INV: Check equipment
+    INV-->>TSAS: Equipment available
+    TSAS-->>Operator: Request created
+    Operator->>TSAS: Select installation slot
+    TSAS->>SCHED: Reserve slot
+    SCHED-->>TSAS: Appointment confirmed
+    TSAS-->>Operator: Status SCHEDULED
+    Technician->>TSAS: Record successful installation
+    TSAS->>TSAS: Set status INSTALLED
+    TSAS->>PROV: Activate service with idempotency key
+    PROV-->>TSAS: Activation confirmed
+    TSAS->>TSAS: Set status ACTIVE
+    TSAS->>NOTIFY: Send activation confirmation
+    NOTIFY-->>TSAS: Message accepted
+    TSAS-->>Operator: Activation completed

@@ -1,0 +1,292 @@
+openapi: 3.0.3
+info:
+  title: Telecom Service Activation API
+  version: 1.0.0
+  description: Conceptual API for a fictional home-internet activation workflow.
+servers:
+  - url: https://api.example.com/v1
+    description: Placeholder only; not a real endpoint
+security:
+  - bearerAuth: []
+paths:
+  /customers:
+    post:
+      summary: Create customer
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+      responses:
+        '201':
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/Error'
+  /customers/{customerId}:
+    get:
+      summary: Get customer
+      operationId: getCustomer
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          $ref: '#/components/responses/Error'
+  /coverage:
+    get:
+      summary: Check coverage for an address
+      operationId: checkCoverage
+      parameters:
+        - name: address
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Coverage result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoverageResult'
+        '503':
+          $ref: '#/components/responses/Error'
+  /tariffs:
+    get:
+      summary: List tariffs available for an address
+      operationId: listTariffs
+      parameters:
+        - name: addressId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Available tariffs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tariff'
+  /activation-requests:
+    post:
+      summary: Create activation request
+      operationId: createActivationRequest
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivationRequestCreate'
+      responses:
+        '201':
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivationRequest'
+        '409':
+          $ref: '#/components/responses/Error'
+  /activation-requests/{requestId}:
+    get:
+      summary: Get activation request
+      operationId: getActivationRequest
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Request details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivationRequest'
+        '404':
+          $ref: '#/components/responses/Error'
+  /activation-requests/{requestId}/appointments:
+    post:
+      summary: Schedule installation
+      operationId: scheduleInstallation
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slotId]
+              properties:
+                slotId:
+                  type: string
+      responses:
+        '201':
+          description: Appointment scheduled
+        '409':
+          $ref: '#/components/responses/Error'
+  /activation-requests/{requestId}/installation-result:
+    patch:
+      summary: Record installation result
+      operationId: recordInstallationResult
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result, completedAt]
+              properties:
+                result:
+                  type: string
+                  enum: [SUCCESS, FAILED]
+                completedAt:
+                  type: string
+                  format: date-time
+                comment:
+                  type: string
+      responses:
+        '200':
+          description: Installation result recorded
+        '409':
+          $ref: '#/components/responses/Error'
+  /activation-requests/{requestId}/activation:
+    post:
+      summary: Start service activation
+      operationId: activateService
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '202':
+          description: Activation accepted for processing
+        '409':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+  /activation-requests/{requestId}/history:
+    get:
+      summary: Get request status history
+      operationId: getActivationHistory
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Status history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatusHistoryItem'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    CustomerCreate:
+      type: object
+      required: [firstName, lastName, phone]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string }
+        email: { type: string, format: email }
+    Customer:
+      allOf:
+        - $ref: '#/components/schemas/CustomerCreate'
+        - type: object
+          properties:
+            customerId: { type: string }
+          required: [customerId]
+    CoverageResult:
+      type: object
+      required: [address, coverageAvailable]
+      properties:
+        address: { type: string }
+        coverageAvailable: { type: boolean }
+        technology: { type: string }
+        checkedAt: { type: string, format: date-time }
+    Tariff:
+      type: object
+      properties:
+        tariffId: { type: string }
+        name: { type: string }
+        downloadSpeedMbps: { type: integer }
+        uploadSpeedMbps: { type: integer }
+        monthlyPrice: { type: number }
+        currency: { type: string }
+    ActivationRequestCreate:
+      type: object
+      required: [customerId, address, tariffId]
+      properties:
+        customerId: { type: string }
+        address:
+          type: object
+          required: [city, street, building]
+          properties:
+            city: { type: string }
+            street: { type: string }
+            building: { type: string }
+            apartment: { type: string }
+        tariffId: { type: string }
+    ActivationRequest:
+      type: object
+      properties:
+        requestId: { type: string }
+        customerId: { type: string }
+        tariffId: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+    StatusHistoryItem:
+      type: object
+      properties:
+        previousStatus: { type: string, nullable: true }
+        newStatus: { type: string }
+        changedAt: { type: string, format: date-time }
+        changedBy: { type: string }
+        reason: { type: string }
+    Error:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+        correlationId: { type: string }
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,20 @@
+flowchart TD
+    A([Customer requests home internet]) --> B[Operator records customer and address]
+    B --> C{Customer and address valid?}
+    C -- No --> C1[Show validation errors] --> Z([End])
+    C -- Yes --> D[Check network coverage]
+    D --> E{Coverage available?}
+    E -- No --> E1[Set REJECTED and record reason] --> Z
+    E -- Yes --> F[Retrieve tariffs and select tariff]
+    F --> G[Check equipment availability]
+    G --> H{Equipment available?}
+    H -- No --> H1[Set PENDING_EQUIPMENT and wait] --> G
+    H -- Yes --> I[Schedule installation]
+    I --> J[Technician performs installation]
+    J --> K{Installation successful?}
+    K -- No --> K1[Set INSTALLATION_FAILED; reschedule or cancel] --> Z
+    K -- Yes --> L[Set INSTALLED and request provisioning]
+    L --> M{Provisioning successful?}
+    M -- No --> M1[Set ACTIVATION_FAILED; investigate or safe retry] --> Z
+    M -- Yes --> N[Set ACTIVE and notify customer]
+    N --> Z([End])
