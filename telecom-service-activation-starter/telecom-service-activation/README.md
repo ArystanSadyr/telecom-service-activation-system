@@ -2,7 +2,7 @@
 
 A fictional system-analysis portfolio case study for managing home-internet activation from customer request to successful provisioning.
 
-**Important:** This is an independent conceptual project. It is not a real Kazakhtelecom system, production implementation, or description of an actual operator's internal processes.
+**Important:** This is an independent conceptual project. It is not a real telecom system, production implementation, or description of an actual operator's internal processes.
 
 ## Problem
 Activation may involve customer support, coverage validation, tariff selection, equipment checks, installation scheduling, provisioning and notifications. Without a clear workflow, requests may be delayed, duplicated or difficult to track.
@@ -42,5 +42,4 @@ All systems and data in this case study are illustrative. Business policies, fie
 - OpenAPI: https://editor.swagger.io/
 - API testing: https://www.postman.com/
 
-## Portfolio note
-Present this as an independent system-analysis case study, not as commercial telecom experience.
+
